@@ -23,6 +23,20 @@ defmodule NetRunnerTest do
       {output, 0} = NetRunner.run(["sh", "-c", "printf hello; printf world"])
       assert output == "helloworld"
     end
+
+    test "with cd option runs in the given directory" do
+      tmp = Path.join(System.tmp_dir!(), "net_runner_cd_#{System.unique_integer([:positive])}")
+      File.mkdir_p!(tmp)
+      File.write!(Path.join(tmp, "hello.txt"), "it works")
+
+      {output, 0} = NetRunner.run(["cat", "hello.txt"], cd: tmp)
+      assert output == "it works"
+
+      {pwd_output, 0} = NetRunner.run(~w(pwd), cd: tmp)
+      assert String.trim(pwd_output) == tmp
+
+      File.rm_rf!(tmp)
+    end
   end
 
   describe "stream!/2" do
@@ -40,6 +54,20 @@ defmodule NetRunnerTest do
         |> Enum.join()
 
       assert output == "streamed input"
+    end
+
+    test "streams with cd option" do
+      tmp = Path.join(System.tmp_dir!(), "net_runner_cd_stream_#{System.unique_integer([:positive])}")
+      File.mkdir_p!(tmp)
+      File.write!(Path.join(tmp, "data.txt"), "streamed")
+
+      output =
+        NetRunner.stream!(["cat", "data.txt"], cd: tmp)
+        |> Enum.join()
+
+      assert output == "streamed"
+
+      File.rm_rf!(tmp)
     end
 
     test "handles large-ish data" do

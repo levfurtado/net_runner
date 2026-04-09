@@ -115,8 +115,8 @@ defmodule NetRunner.Process.Exec do
     shepherd = shepherd_executable()
     kill_timeout = Keyword.get(opts, :kill_timeout, 5000)
     pty_mode = Keyword.get(opts, :pty, false)
-
     cgroup_path = Keyword.get(opts, :cgroup_path, nil)
+    cd = Keyword.get(opts, :cd, nil)
 
     shepherd_flags = ["--kill-timeout", to_string(kill_timeout)]
     shepherd_flags = if pty_mode, do: shepherd_flags ++ ["--pty"], else: shepherd_flags
@@ -128,12 +128,10 @@ defmodule NetRunner.Process.Exec do
 
     port_args = [uds_path | shepherd_flags] ++ [cmd | args]
 
-    Port.open({:spawn_executable, shepherd}, [
-      :nouse_stdio,
-      :exit_status,
-      :binary,
-      args: port_args
-    ])
+    port_opts = [:nouse_stdio, :exit_status, :binary, args: port_args]
+    port_opts = if cd, do: [{:cd, to_charlist(cd)} | port_opts], else: port_opts
+
+    Port.open({:spawn_executable, shepherd}, port_opts)
   end
 
   defp shepherd_executable do

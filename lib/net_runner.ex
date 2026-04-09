@@ -40,6 +40,7 @@ defmodule NetRunner do
       on timeout. Returns `{:error, :timeout}` instead of `{output, exit_status}`.
     * `:max_output_size` - maximum bytes to collect from stdout. Kills the process
       and returns `{:error, {:max_output_exceeded, partial_output}}` if exceeded.
+    * `:cd` - working directory for the spawned process (string path)
 
   ## Examples
 
@@ -112,6 +113,7 @@ defmodule NetRunner do
 
     * `:input` - data to write to stdin (binary, list, or Stream)
     * `:stderr` - `:consume` (default), `:redirect`, or `:disabled`
+    * `:cd` - working directory for the spawned process (string path)
 
   ## Examples
 
